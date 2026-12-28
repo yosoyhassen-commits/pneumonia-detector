@@ -1,0 +1,19 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./weights:/app/weights:ro
+    environment:
+      MODEL_PATH: /app/weights/best.pt
+    restart: unless-stopped
+
+  train:
+    build: .
+    profiles: ["train"]
+    volumes:
+      - ./data:/app/data:ro
+      - ./weights:/app/weights
+      - ./outputs:/app/outputs
+    command: ["python", "-m", "src.train", "--data-root", "/app/data/chest_xray"]
